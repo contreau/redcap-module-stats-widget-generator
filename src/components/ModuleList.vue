@@ -9,17 +9,24 @@ onMounted(async () => {
   await store.getModuleDetails()
   const firstModule = store.allModules[0]
   if (firstModule) {
-    retrieveSelectedModuleStats(firstModule.moduleDetails.moduleName)
+    retrieveSelectedModuleStats(firstModule.moduleDetails)
     store.setSelectedModule(firstModule)
     store.setModuleIsSelected(true)
   }
 })
 
-async function retrieveSelectedModuleStats(moduleName: string) {
+function formatDate(isoDate: string, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  }).format(new Date(isoDate))
+}
+
+async function retrieveSelectedModuleStats(moduleDetails: ModuleDetails) {
   try {
     store.setRetrievingSelectedDetails(true)
     const res = await fetch(
-      `https://redcap.vumc.org/consortium/modules/stats-single.php?module_name=${moduleName}`,
+      `https://redcap.vumc.org/consortium/modules/stats-single.php?module_name=${moduleDetails.moduleName}`,
     )
     if (res.status !== 200) {
       throw new Error('Unable to retrieve module information at this time.')
@@ -27,8 +34,21 @@ async function retrieveSelectedModuleStats(moduleName: string) {
     const html = await res.text()
     const moduleHTML = new DOMParser().parseFromString(html, 'text/html')
 
+    const submissionDate =
+      moduleDetails.submissionDate !== ''
+        ? formatDate(moduleDetails.submissionDate)
+        : moduleDetails.submissionDate
+
+    const updatedDate =
+      moduleDetails.updatedDate !== ''
+        ? formatDate(moduleDetails.updatedDate)
+        : moduleDetails.updatedDate
+
     const moduleStats: ModuleDetails = {
-      moduleName: moduleName,
+      moduleName: moduleDetails.moduleName,
+      githubLink: moduleDetails.githubLink,
+      submissionDate: submissionDate,
+      updatedDate: updatedDate,
       installs: 0,
       updates: 0,
       institutions: 0,
@@ -41,7 +61,7 @@ async function retrieveSelectedModuleStats(moduleName: string) {
       .querySelectorAll<HTMLElement>('tr.indent-1:not(tr.version-header) td')
       .forEach((td, i) => {
         switch (i) {
-          // acceptable indices: 0, 2, 3, 4 (if 3 or 4, add value to totalProjects)
+          // acceptable indices: 0, 1, 2, 3, 4 (if 3 or 4, add value to totalProjects)
           case 0:
             moduleStats.installs = parseInt(td.textContent) || 0 // handles NaN
             break
@@ -63,8 +83,8 @@ async function retrieveSelectedModuleStats(moduleName: string) {
       })
 
     Object.entries(moduleStats).map((entries) => {
-      const key = entries[0]
-      const val: number = entries[1]
+      const key: string = entries[0]
+      const val: number = entries[1] as number
       moduleStats[key] = val.toLocaleString(navigator.language || 'en-US')
     })
 
@@ -92,7 +112,7 @@ async function retrieveSelectedModuleStats(moduleName: string) {
       v-model="store.selectedModule"
       name="Module Select"
       id="module-select"
-      @change="retrieveSelectedModuleStats(store.selectedModule.moduleDetails.moduleName)"
+      @change="retrieveSelectedModuleStats(store.selectedModule.moduleDetails)"
     >
       <option
         v-for="module in store.allModules"

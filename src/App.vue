@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ModuleList from './components/ModuleList.vue'
 import StatsDisplay from './components/StatsDisplay.vue'
+import CheckboxFilter from './components/CheckboxFilter.vue'
 import StatsSVG from './svg/StatsSVG.vue'
 </script>
 
@@ -16,6 +17,7 @@ import StatsSVG from './svg/StatsSVG.vue'
     </aside>
     <StatsDisplay />
   </main>
+  <CheckboxFilter />
 </template>
 
 <style scoped>
