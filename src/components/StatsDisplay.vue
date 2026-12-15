@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LoadSVG from '@/svg/LoadSVG.vue'
+import SquareLoadSVG from '@/svg/SquareLoadSVG.vue'
 import { store, filteredModuleDetails } from '../store'
 
 const displayNames = {
@@ -21,12 +21,19 @@ type DisplayKey = keyof typeof displayNames
   <section>
     <h2>
       <span v-if="store.moduleIsSelected">{{ store.selectedModule.moduleTitle }}</span>
-      <span v-else>Loading Module...</span>
+      <div v-else>
+        <span>Awaiting Selected Module...</span>
+      </div>
     </h2>
     <div>
-      <p v-if="store.retrievingSelectedDetails && store.moduleIsSelected">
-        <LoadSVG width="30px" height="30px" />
-      </p>
+      <div
+        v-if="
+          (store.retrievingSelectedDetails && store.moduleIsSelected) || !store.moduleIsSelected
+        "
+        id="loading-svg-wrap"
+      >
+        <SquareLoadSVG width="35px" height="35px" />
+      </div>
       <ul v-if="!store.retrievingSelectedDetails && store.moduleIsSelected">
         <li v-for="(val, key, i) in filteredModuleDetails" :key="i">
           <a v-if="key === `githubLink`" :href="val as string" target="__blank">{{
@@ -42,7 +49,18 @@ type DisplayKey = keyof typeof displayNames
 </template>
 
 <style scoped>
+h2 {
+  text-wrap: balance;
+  font-weight: 600;
+  text-align: center;
+  padding-inline: 0.5em;
+}
 li::marker {
   color: #c00000;
+}
+div#loading-svg-wrap {
+  align-content: center;
+  text-align: center;
+  padding-block: 3em;
 }
 </style>

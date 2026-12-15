@@ -28,24 +28,28 @@ const displayItems = ref<DisplayItem[]>([
       <label :for="item.id">{{ item.displayName }}</label>
     </div>
     <button @click="store.restoreFilteredDisplayItems">Restore All</button>
+    <button>Reorder Items</button>
   </fieldset>
 </template>
 
 <style scoped>
 fieldset {
-  max-width: fit-content;
-  margin-block: 2rem;
+  legend {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 auto;
+  }
 }
 
 input[type='checkbox'] + label {
   cursor: pointer;
-}
-
-fieldset div + div {
-  margin-top: 0.25rem;
+  padding-left: 0.5em;
+  font-weight: 500;
 }
 
 button {
+  display: block;
+  width: 100%;
   margin-top: 1rem;
   cursor: pointer;
 }

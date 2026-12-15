@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { type ModuleDetails } from '@/types/globalTypes.ts'
 import { store } from '../store'
-import LoadSVG from '@/svg/LoadSVG.vue'
+import SquareLoadSVG from '@/svg/SquareLoadSVG.vue'
 
 // Component Mount
 onMounted(async () => {
@@ -101,16 +101,17 @@ async function retrieveSelectedModuleStats(moduleDetails: ModuleDetails) {
 <template>
   <div id="module-select">
     <!-- Loading Overlay -->
-    <div v-if="!store.moduleIsSelected" class="loading-cover">
-      <LoadSVG width="48px" height="48px" />
-      <p><strong>Retrieving Latest External Modules</strong></p>
+    <div v-if="!store.moduleIsSelected" class="loading-cover native-border">
+      <p id="retrieval-message">Retrieving Latest External Modules...</p>
+      <SquareLoadSVG width="35px" height="35px" />
     </div>
     <!-- End Loading Overlay -->
 
     <select
-      size="5"
+      size="4"
       v-model="store.selectedModule"
       name="Module Select"
+      class="native-border"
       id="module-select"
       @change="retrieveSelectedModuleStats(store.selectedModule.moduleDetails)"
     >
@@ -127,26 +128,25 @@ async function retrieveSelectedModuleStats(moduleDetails: ModuleDetails) {
 
 <style scoped>
 div#module-select {
+  --select-height: 285px;
   position: relative;
-  min-height: 355px;
-  border-radius: 5px;
-  min-width: 632px;
+  min-height: var(--select-height);
+  min-width: 620px;
   max-width: fit-content;
-  place-content: center;
 }
 
 div.loading-cover {
   content: '';
   position: absolute;
   background-color: #dcdcdc;
-  border: solid 1.5px #656565;
-  border-radius: 5px;
+  max-height: var(--select-height);
   inset: 0;
   text-align: center;
   align-content: center;
 
   p {
-    font-size: 1.2rem;
+    font-size: 1.35rem;
+    font-weight: 600;
   }
 }
 
@@ -154,10 +154,10 @@ select {
   font-family: system-ui;
   font-size: 1.25rem;
   font-weight: 500;
+  min-width: 620px;
+  min-height: var(--select-height);
   color: #000000;
   cursor: pointer;
-  border: solid 1.5px #656565;
-  border-radius: 5px;
   padding: 0;
   overflow-y: scroll;
 }
@@ -176,6 +176,7 @@ option:checked {
 option {
   padding-block: 1em;
   background-color: #dcdcdc;
+  font-weight: 350;
 }
 
 option:hover,

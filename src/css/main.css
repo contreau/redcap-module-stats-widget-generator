@@ -4,6 +4,10 @@
   box-sizing: border-box;
 }
 
+:root {
+  line-height: 1.6;
+}
+
 html,
 body {
   margin: 0;
@@ -14,11 +18,32 @@ body {
 html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
+  overflow-y: scroll;
 }
 
 body {
+  font-family: 'Open Sans Variable', sans-serif;
+  font-weight: 400;
+  font-style: normal;
   background-color: #c6c6c6;
   color: #000000;
-  font-family: system-ui;
   padding-inline: 1.5em;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+input,
+button {
+  font: inherit;
+}
+
+.native-border {
+  border-width: 2px;
+  border-style: groove;
+  border-color: ButtonFace;
 }
